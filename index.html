@@ -1,0 +1,98 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';media-src 'self' https: http:;connect-src 'self' https: http:;font-src 'self';img-src 'self'">
+<title>omid play</title><style>
+@font-face{font-family:V;src:url(font.woff2);font-weight:100 900}
+:root{--bg:#1b1a2e;--s:#232240;--l:#34325a;--t:#eeedf8;--m:#a19fc0;--a:#ffb547}
+*{box-sizing:border-box;margin:0}
+body{font:13px/1.8 V,Tahoma;background:var(--bg);color:var(--t);height:100vh;display:grid;grid-template-rows:40px 1fr auto;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+header{-webkit-app-region:drag;direction:ltr;padding:0 16px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}header img{width:18px}#srv{-webkit-app-region:no-drag;margin-left:14px;font-weight:400;font-size:12px;color:var(--m)}#cfg{position:fixed;top:44px;left:16px;right:16px;background:var(--l);padding:12px;border-radius:12px;display:flex;gap:8px;direction:ltr;z-index:2}#cfg[hidden]{display:none}#url{flex:1;background:var(--s);border:0;border-radius:8px;padding:6px 10px}
+main{display:grid;grid-template-columns:290px 1fr;gap:20px;padding:8px 20px 16px;min-height:0}
+aside{background:var(--s);border-radius:20px;padding:22px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden}
+.disc{width:min(210px,30vh);aspect-ratio:1;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle,var(--a) 0 19%,transparent 20%),repeating-radial-gradient(circle,#111022 0 3px,#2b294a 4px 5px);animation:r 9s linear infinite paused}
+.on .disc{animation-play-state:running}@keyframes r{to{transform:rotate(1turn)}}
+h1{font-size:21px;font-weight:800}aside p,.m{color:var(--m)}#st{font-size:11px;margin-top:14px;color:var(--a);min-height:40px}
+section{display:flex;flex-direction:column;min-height:0;gap:10px}
+.bar{display:flex;gap:8px}#q{flex:1;background:var(--s);border:1px solid var(--l);border-radius:12px;padding:8px 14px}
+.tab{padding:0 14px;border-radius:12px;color:var(--m)}.tab.sel{background:var(--l);color:var(--t)}
+ul{list-style:none;padding:0;overflow:auto;flex:1}
+li{display:flex;align-items:center;border-radius:10px}li:hover{background:var(--s)}li.cur{background:var(--l);color:var(--a)}
+li .n{flex:1;text-align:right;padding:9px 12px;display:flex;gap:14px}.fav{padding:4px 14px;font-size:18px;color:var(--m)}.fav.sel{color:var(--a)}
+footer{background:var(--s);border-top:1px solid var(--l);padding:10px 20px 14px;direction:ltr}
+.seek{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--m)}input[type=range]{accent-color:var(--a)}#seek{flex:1}
+.c{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:8px}.c>div{display:flex;gap:10px;align-items:center;justify-content:center}
+.c svg{width:20px;height:20px;fill:currentColor}.c button{padding:8px;border-radius:50%;display:grid}.c button.sel{color:var(--a)}
+#play{background:var(--a);color:var(--bg);padding:13px}
+#vol{width:110px}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}}
+</style></head><body>
+<header><img src="icon.ico" alt="">omid play<button id="srv">آدرس سایت</button></header>
+<div id="cfg" hidden><input id="url" placeholder="https://example.com/music" aria-label="آدرس سایت"><button id="save">اتصال</button></div>
+<main><aside><div class="disc"></div><h1 id="title"></h1><div id="st" role="status"></div></aside>
+<section><div class="bar"><input id="q" placeholder="جست‌وجوی آهنگ" aria-label="جست‌وجو"><button class="tab sel" id="all">همه</button><button class="tab" id="favs">علاقه‌مندی‌ها</button></div><ul id="list"></ul></section></main>
+<footer><div class="seek"><span id="el">0:00</span><input type="range" id="seek" max="1000" value="0" aria-label="موقعیت پخش"><span id="du">0:00</span></div>
+<div class="c"><span></span><div>
+<button id="sh" title="تصادفی"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2l-7 10H3v-2h4l7-10h3zM3 6h5l2 3-1 1.500L7 8H3zm11 8.500L15 16h2v-3l4 4-4 4v-3h-3l-1.500-2z"/></svg></button>
+<button id="prev" title="قبلی"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm3 7l10-7v14z"/></svg></button>
+<button id="play" title="پخش و توقف"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4l13 8-13 8z"/></svg></button>
+<button id="next" title="بعدی"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+<button id="rp" title="تکرار لیست"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v7h2zm10 10H7v-3l-4 4 4 4v-3h12v-7h-2z"/></svg></button>
+</div><div><span>🔊</span><input type="range" id="vol" max="1" step="0.01" aria-label="صدا"></div></div></footer>
+<audio id="au"></audio><script>
+let T=[];const web=location.protocol.startsWith("http");
+const $=id=>document.getElementById(id),au=$('au');
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch{return d}};
+let cur=get('cur',0),fav=new Set(get('fav',[])),only=false,sh=false,rp=true,fails=0;
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
+const say=m=>$('st').textContent=m;
+function draw(){const q=$('q').value.trim().toLowerCase();$('list').textContent='';
+T.forEach(([n,u],i)=>{if(!n.toLowerCase().includes(q)||only&&!fav.has(u))return;
+const li=document.createElement('li');if(i==cur)li.className='cur';
+li.innerHTML='<button class="n"><span class="m"></span><span></span></button><button class="fav" title="علاقه‌مندی"></button>';
+const[b,f]=li.children;b.children[0].textContent=(i+1).toLocaleString('fa');b.children[1].textContent=n;b.onclick=()=>load(i,true);
+f.textContent=fav.has(u)?'♥':'♡';f.classList.toggle('sel',fav.has(u));
+f.onclick=()=>{fav.has(u)?fav.delete(u):fav.add(u);localStorage.fav=JSON.stringify([...fav]);draw()};$('list').append(li)});
+if(!$('list').children.length)$('list').textContent=!T.length?'هنوز آهنگی دریافت نشده است.':only&&!q?'با زدن ♡ کنار هر آهنگ، آن را اینجا اضافه کنید.':'آهنگی پیدا نشد.'}
+function load(i,go){if(!T.length)return;cur=(i+T.length)%T.length;localStorage.cur=cur;au.src=T[cur][1];$('title').textContent=T[cur][0];say('');draw();
+navigator.mediaSession.metadata=new MediaMetadata({title:T[cur][0],artist:'omid play'});if(go)au.play().catch(()=>{})}
+function next(){let n=cur+1;if(sh&&T.length>1)do n=Math.floor(Math.random()*T.length);while(n==cur);load(n,true)}
+const prev=()=>au.currentTime>3?au.currentTime=0:load(cur-1,true);
+const toggle=()=>au.paused?au.play().catch(()=>{}):au.pause();
+$('play').onclick=toggle;$('next').onclick=next;$('prev').onclick=prev;
+$('sh').onclick=e=>e.currentTarget.classList.toggle('sel',sh=!sh);
+$('rp').classList.add('sel');$('rp').onclick=e=>e.currentTarget.classList.toggle('sel',rp=!rp);
+$('q').oninput=draw;
+for(const id of['all','favs'])$(id).onclick=()=>{only=id=='favs';$('all').classList.toggle('sel',!only);$('favs').classList.toggle('sel',only);draw()};
+au.volume=$('vol').value=get('vol',.8);$('vol').oninput=e=>localStorage.vol=au.volume=+e.target.value;
+$('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+au.ontimeupdate=au.ondurationchange=()=>{$('el').textContent=fmt(au.currentTime);$('du').textContent=fmt(au.duration);$('seek').value=au.currentTime/au.duration*1000||0};
+const state=p=>{document.body.classList.toggle('on',p);$('pi').setAttribute('d',p?'M6 4h4v16H6zm8 0h4v16h-4z':'M7 4l13 8-13 8z')};
+au.onplay=()=>state(true);au.onpause=()=>state(false);au.onplaying=()=>{fails=0;say('')};au.onwaiting=()=>say('در حال دریافت…');
+au.onended=()=>{if(sh||rp||cur<T.length-1)next()};
+au.onerror=()=>{state(false);say('این آهنگ دریافت نشد. اینترنت را بررسی کنید یا آهنگ دیگری انتخاب کنید.');fails++};
+for(const[a,f]of[['play',toggle],['pause',toggle],['nexttrack',next],['previoustrack',prev]])navigator.mediaSession.setActionHandler(a,f);
+onkeydown=e=>{if(e.code=='Space'&&!e.target.matches('input,button')){e.preventDefault();toggle()}};
+const HOME='https://omidplay.github.io/music/';
+async function fetchList(base){const u=new URL(base),gh=u.hostname.endsWith('.github.io');
+const res=await fetch(gh?`https://api.github.com/repos/${u.hostname.split('.')[0]}/${u.pathname.split('/')[1]}/contents/songs`:new URL('tracks.php',base),{cache:'no-cache'});
+if(!res.ok)throw 0;const d=await res.json();
+const n=gh?d.filter(f=>/\.(mp3|m4a|ogg)$/i.test(f.name)).map(f=>[f.name.replace(/\.\w+$/,''),new URL('songs/'+encodeURIComponent(f.name),base).href]):d.map(t=>[t.title,new URL(t.file,base).href]);
+localStorage.list=JSON.stringify({base,n});return n}
+async function sync(){const base=web?new URL('.',location.href).href:get('site',HOME);
+if(!base){$('cfg').hidden=false;return say('آدرس سایت خودتان را وارد کنید.')}
+say('در حال دریافت فهرست…');
+try{T=await fetchList(base);say('');$('cfg').hidden=true;
+if(T.length)load(cur<T.length?cur:0,false);else{draw();say('پوشه‌ی songs خالی است.')}}
+catch{const c=get('list',{});if(c.base==base&&c.n.length){T=c.n;load(cur<T.length?cur:0,false)}else draw();say('اتصال به سایت برقرار نشد. آدرس را بررسی کنید.')}}
+$('url').value=get('site',HOME);$('srv').hidden=web;
+$('srv').onclick=()=>$('cfg').hidden=!$('cfg').hidden;
+$('save').onclick=()=>{let v=$('url').value.trim();if(!v)return;if(!/^https?:/.test(v))v='https://'+v;localStorage.site=JSON.stringify(v.replace(/\/?$/,'/'));au.pause();au.removeAttribute('src');T=[];$('title').textContent='';sync()};
+async function refresh(){const base=web?new URL('.',location.href).href:get('site',HOME);if(!base)return;
+try{const n=await fetchList(base);if(JSON.stringify(n)==JSON.stringify(T))return;
+const u=T[cur]?.[1],was=T.length;T=n;const i=T.findIndex(t=>t[1]==u);
+if(i>=0){cur=i;draw()}else if(!was&&T.length){say('');load(0,false)}else{cur=Math.min(cur,Math.max(T.length-1,0));if(au.paused&&T.length)load(cur,false);else draw()}}catch{}}
+let last=Date.now();const tick=()=>{if(Date.now()-last<12e4)return;last=Date.now();refresh()};
+setInterval(tick,30000);addEventListener('focus',tick);
+draw();sync();
+</script></body></html>
